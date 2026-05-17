@@ -1,0 +1,5 @@
+<launch>
+  <node pkg="robot_gobang_algorithm" type="gobang_ai_server.py" name="robot_gobang_ai" output="screen">
+    <rosparam file="$(find robot_gobang_algorithm)/config/gobang_algorithm_config.yaml" command="load"/>
+  </node>
+</launch>

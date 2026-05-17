@@ -1,0 +1,7 @@
+<launch>
+  <arg name="robodyno_src" default="$(find six_dof_arm_driver)/../../../robodyno/src"/>
+  <node pkg="six_dof_arm_driver" type="six_dof_arm_node.py" name="six_dof_arm_driver" output="screen">
+    <param name="robodyno_src" value="$(arg robodyno_src)"/>
+    <rosparam file="$(find six_dof_arm_driver)/config/six_dof_arm_param.yaml" command="load"/>
+  </node>
+</launch>

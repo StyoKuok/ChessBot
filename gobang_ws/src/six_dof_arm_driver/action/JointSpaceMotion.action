@@ -1,0 +1,7 @@
+float64[] joint_positions
+float64 duration
+---
+bool success
+string message
+---
+float64[] joint_positions_current

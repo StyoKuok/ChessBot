@@ -1,0 +1,8 @@
+# 相机内参（标定后替换）；与 D:\docs\RoboARM\calibration\camera_calibration 流程一致
+image_width: 640
+image_height: 480
+camera_matrix: [525.0, 0.0, 320.0, 0.0, 525.0, 240.0, 0.0, 0.0, 1.0]
+distortion_coefficients: [0.0, 0.0, 0.0, 0.0, 0.0]
+marker_id: 0
+marker_length_m: 0.04
+aruco_dict: "4x4_50"

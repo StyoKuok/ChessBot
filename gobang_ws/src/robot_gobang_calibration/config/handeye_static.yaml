@@ -1,0 +1,11 @@
+# 静态手眼：arm_base_link -> camera_color_optical_frame（标定后替换数值）
+# 也可用 robot_gobang_calibration 中脚本从 OpenCV 标定 + Tsai-Lenz 结果生成
+static_tf:
+  parent: arm_base_link
+  child: camera_color_optical_frame
+  x: 0.0
+  y: 0.0
+  z: 0.35
+  roll: 0.0
+  pitch: 1.5708
+  yaw: 0.0

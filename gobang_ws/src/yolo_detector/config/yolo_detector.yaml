@@ -1,0 +1,4 @@
+image_topic: "/camera/color/image_raw"
+conf_threshold: 0.8
+device: "cpu"
+# model_path 由 launch 传入；此处可被同名参数覆盖

@@ -1,0 +1,3 @@
+<launch>
+  <node pkg="robot_gobang_calibration" type="publish_static_camera_tf.py" name="handeye_static_tf" output="screen"/>
+</launch>

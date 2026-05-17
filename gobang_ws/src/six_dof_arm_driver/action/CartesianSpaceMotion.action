@@ -1,0 +1,7 @@
+geometry_msgs/Pose destination
+float64 duration
+---
+bool success
+string message
+---
+float64[] joint_positions_current

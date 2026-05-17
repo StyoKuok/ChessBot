@@ -1,0 +1,7 @@
+<launch>
+  <arg name="robodyno_src" default="$(find vacuum_gripper_driver)/../../../robodyno/src"/>
+  <node pkg="vacuum_gripper_driver" type="vacuum_gripper_node.py" name="vacuum_gripper_driver" output="screen">
+    <param name="robodyno_src" value="$(arg robodyno_src)"/>
+    <param name="pwm_can_id" value="0x21"/>
+  </node>
+</launch>

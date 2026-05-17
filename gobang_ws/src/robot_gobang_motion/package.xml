@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>robot_gobang_motion</name>
+  <version>0.1.0</version>
+  <description>五子棋运动规划：棋盘坐标、抓取/放置、与机械臂/气爪集成</description>
+  <maintainer email="user@local">RoboARM</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>actionlib</depend>
+  <depend>actionlib_msgs</depend>
+  <depend>tf</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>message_filters</depend>
+  <depend>six_dof_arm_driver</depend>
+  <depend>robot_gobang_algorithm</depend>
+  <depend>yolo_detector</depend>
+  <depend>robot_gobang_calibration</depend>
+  <depend>robot_camera_bringup</depend>
+  <depend>hd_cam_driver</depend>
+  <export/>
+</package>

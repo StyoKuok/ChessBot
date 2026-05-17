@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>gobang_window_tool</name>
+  <version>0.1.0</version>
+  <description>教学大纲可选 GUI：终端打印棋盘与 YOLO 检测概况</description>
+  <maintainer email="user@local">RoboARM</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>yolo_detector</exec_depend>
+  <export/>
+</package>

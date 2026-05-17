@@ -1,0 +1,48 @@
+# 与教学大纲路径一致：robot_gobang_motion/config/gobang_motion.yaml
+# 棋盘：9x9，格距 22mm（中心到中心）
+robot:
+  recognition_pose: [0.225, -0.085, 0.17, -3.14159, 0.0, -1.5708]
+  place_chess_pieces_height: 0.02
+  chess_box_pose: [0.28, -0.12, 0.08]
+  chess_box_radius: 0.025
+  chess_box_pick_radius: 0.025
+  board_origin_xy: [0.18, -0.02]
+  cell_size: 0.022
+  board_plane_z: 0.12
+  pixel_to_base_scale_y: 0.9647
+  pixel_to_base_offset_y: 0.0091
+
+motion:
+  cartesian_duration_default: 3.0
+  joint_duration_default: 2.0
+  pick_arc_steps: 30
+
+camera:
+  image_topic: "/camera/color/image_raw"
+  aruco_pose_topic: "/left_down_aruco_single/pose"
+
+# 气爪/真空语义（与 Robodyno PwmDriver 节点一致：close=on 吸附，open=off 释放）
+gripper:
+  use_vacuum_semantics: true
+  # true：棋盒底部吸取子用 close，棋盘落子后松开用 open（真空典型时序）
+
+# YOLO 像素 → 棋盘格（标定：在识别位拍一张图，量出第0行第0列格心在像素中的位置与格距）
+board_detection:
+  enabled: true
+  black_names: ["heizi", "hei", "black", "0"]
+  white_names: ["baizi", "bai", "white", "1"]
+  image_origin_cx: 100.0
+  image_origin_cy: 80.0
+  pixels_per_cell_u: 35.0
+  pixels_per_cell_v: 35.0
+  row_axis_down: true
+
+# true：使用下方 debug_board，不订阅 YOLO 构图（无相机/无权重时调机械臂用）
+use_debug_board: true
+debug_board: [
+  0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,
+  0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0
+]

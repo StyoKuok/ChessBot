@@ -1,0 +1,536 @@
+ROS五⼦棋机器⼈ - 教学⼤纲
+课程概述
+本课程以⼀个完整的ROS五⼦棋机器⼈为项⽬载体，系统讲解从电机控制、机械臂运动、视觉
+识别到AI算法的完整技术栈。学⽣通过理论和实践相结合的⽅式，掌握ROS机器⼈开发的核⼼技
+术。
+项⽬⽬标：实现⼀个能够通过视觉识别棋盘状态、AI算法决策、机械臂⾃动下棋的五⼦棋机器⼈
+系统。
+前置知识：Python基础、Linux命令⾏基础
+第⼀阶段：环境搭建与ROS基础（4课时）
+第1课：开发环境配置
+课时：2课时
+教学内容：
+Ubuntu 20.04 系统安装与配置
+ROS Noetic 安装与环境配置
+Catkin⼯作空间创建与构建
+IDE配置（VSCode/PyCharm）
+实践任务：
+# 1. 安装ROS Noetic
+sudo apt install ros-noetic-desktop-full
+# 2. 创建⼯作空间
+mkdir -p ~/gobang_ws/src
+cd ~/gobang_ws/src
+catkin_init_workspace
+cd ~/gobang_ws
+catkin_make
+source devel/setup.bash
+# 3. 验证ROS环境
+roscore
+rosrun roscpp_tutorials listener
+关键概念：
+ROS Master / ROS Core
+Catkin构建系统
+环境变量加载（source /opt/ros/noetic/setup.bash）
+第2课：ROS核⼼概念
+课时：2课时
+教学内容：
+ROS节点（Node）与话题（Topic）通信机制
+ROS服务（Service）与动作（Action）
+ROS参数服务器（Parameter Server）
+ROS包（Package）结构
+实践任务：
+# 创建⽰例包
+cd ~/gobang_ws/src
+catkin_create_pkg my_robot_pkg roscpp rospy std_msgs
+# 编写发布者节点
+# 编写订阅者节点
+# 测试话题通信
+关键概念：
+rosnode list / rostopic list
+rosrun / roslaunch
+⾃定义消息类型（.msg / .srv / .action）
+第⼆阶段：电机与CAN总线通信（4课时）
+第3课：CAN总线基础
+课时：2课时
+教学内容：
+CAN总线协议原理
+CAN总线硬件连接
+can-utils⼯具使⽤
+SocketCAN驱动配置
+实践任务：
+# 1. 检查CAN接⼝
+ip link show can0
+# 2. 配置CAN总线
+sudo ip link set can0 type can bitrate 1000000
+# 3. 使⽤can-utils测试
+candump can0 # 监听CAN消息
+关键概念：
+CAN ID与数据帧
+波特率配置（1Mbps）
+CAN总线终端电阻
+第4课：robodyno电机控制
+课时：2课时
+教学内容：
+robodyno库架构
+Motor类与CanBus类使⽤
+电机使能/禁⽤控制
+电机位置/速度读取
+实践任务：
+# 代码⽰例：电机基础控制
+from robodyno.interfaces import CanBus
+from robodyno.components import Motor
+can = CanBus() # 创建CAN总线接⼝
+# 创建电机对象（CAN ID: 0x10）
+motor = Motor(can, 0x10)
+# 使能电机
+motor.enable()
+motor.
+# 读取电机位置
+pos = motor.get_pos()
+print(f"电机位置: {pos} rad")
+# 禁⽤电机
+motor.disable()
+can.disconnect()
+关键概念：
+电机CAN ID配置
+电机模式（位置模式/速度模式/⼒矩模式）
+电机使能安全机制
+第三阶段：机械臂运动控制（6课时）
+第5课：六⾃由度机械臂结构
+课时：2课时
+教学内容：
+六⾃由度机械臂结构原理
+连杆⻓度与DH参数
+关节空间 vs 笛卡尔空间
+正逆运动学基础
+实践任务：
+# 读取当前关节⻆度
+arm.get_joints_poses()
+# 关节空间运动（单位：弧度）
+arm.joint_space_interpolated_motion(
+[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], duration = 2)
+# 笛卡尔空间运动
+arm.joint_space_interpolated_motion(
+arm.inverse_kinematics(0.225, -0.085, 0.17, -pi, 0, -pi/2),
+duration = 2
+)
+关键概念：
+6个关节⻆度（joint1~joint6）
+末端执⾏器位姿（Position + Orientation）
+第6课：机械臂控制ROS接⼝
+课时：2课时
+教学内容：
+six_dof_arm_driver包结构
+Action服务接⼝（JointSpaceMotion / CartesianSpaceMotion）
+机械臂使能服务（/six_dof_arm/enable）
+ROS话题与参数配置
+实践任务：
+# 启动机械臂驱动
+roslaunch six_dof_arm_driver six_dof_arm_driver.launch
+# 查看ROS服务
+rosservice list /six_dof_arm/
+# 调⽤使能服务
+rosservice call /six_dof_arm/enable "{}"
+代码⽰例：
+# 笛卡尔空间运动Action客⼾端
+import rospy
+import actionlib
+from math import pi
+from tf import transformations as t
+from geometry_msgs.msg import Quaternion, Point
+from six_dof_arm_driver.msg import (
+JointSpaceMotionAction,
+JointSpaceMotionGoal)
+from six_dof_arm_driver.msg import (
+CartesianSpaceMotionAction,
+CartesianSpaceMotionGoal)
+def send_cartesian_space_goal(target, duration=5):
+self.cartesian_space_client.wait_for_server()
+goal = CartesianSpaceMotionGoal()
+goal.destination.position = Point(*target[:3]) # ⽬标位置 (x,y,z)
+euler = t.quaternion_from_euler(*target[3:])
+goal.destination.orientation = Quaternion(*euler) # ⽬标姿态 (四元数)
+goal.duration = duration # 动作持续时间
+rospy.loginfo("Sending cartesian space goal...")
+self.cartesian_space_client.send_goal(goal)
+self.cartesian_space_client.wait_for_result()
+rospy.loginfo("Result: %s", self.cartesian_space_client.get_result())
+send_cartesian_space_goal((0.225,-0.085,0.17,-pi,0,-pi/2))
+关键概念：
+Action Client/Server模式
+JointTrajectory消息格式
+运动速度限制
+第7课：机械臂运动控制实践
+课时：2课时
+教学内容：
+机械臂安全操作规范
+关节限位与奇异位置处理
+运动轨迹规划
+夹⽖控制集成
+实践任务：
+def pick_chess_pieces(self, debug=True):
+chess_box_pick_pose = rospy.get_param("~robot/chess_box_pose")
+chess_box_pick_radius = rospy.get_param("~robot/chess_box_radius")
+chess_box_pose = [*chess_box_pick_pose[:2], chess_box_pick_pose[2]]
+chess_box_center = chess_box_pose[2] + chess_box_pick_radius
+arc_start_pose = [
+chess_box_pose[0]-chess_box_pick_radius, chess_box_pose[1],
+chess_box_center, *self.recognition_pose[3:]]
+if debug: rospy.logwarn(f"arc_start_pose: {arc_start_pose}")
+self.move_cartesian_poses(arc_start_pose,2)
+time.sleep(1)
+if debug: rospy.logwarn(f"1: {[*chess_box_pose, *self.recognition_pose[3:]]}"
+if debug: rospy.logwarn(f"2: {[*chess_box_pose[:2], chess_box_center]}")
+points = self.circular_interpolated_motion(
+arc_start_pose,
+[*chess_box_pose, *self.recognition_pose[3:]],
+[*chess_box_pose[:2], chess_box_center],
+step=30, plane="xz")
+for point in points:
+self.move_cartesian_poses(point, 0)
+time.sleep(1)
+if debug: rospy.logwarn(f"3: {(
+*chess_box_pose[:2], chess_box_pose[2]-0.01, *self.recognition_pose[3:])}
+self.move_cartesian_poses((
+*chess_box_pose[:2],
+chess_box_pose[2]-0.01,
+*self.recognition_pose[3:]), 1)
+time.sleep(1)
+self.end_effector_open_proxy()
+time.sleep(1)
+if debug: rospy.logwarn(f"4: {(
+*chess_box_pose[:2], chess_box_center, *self.recognition_pose[3:])}")
+self.move_cartesian_poses((
+*chess_box_pose[:2], chess_box_center, *self.recognition_pose[3:]), 1)
+time.sleep(1)
+self.move_visual_recognition_pose()
+# self.calibration_visual_recognition_pose()
+time.sleep(1)
+def place_chess_pieces(self, chess_pieces_pos):
+self.place_height = rospy.get_param("~robot/place_chess_pieces_height")
+self.move_cartesian_poses((
+*chess_pieces_pos, self.place_height+0.05, *self.recognition_pose[3:]))
+time.sleep(1)
+self.move_cartesian_poses((
+*chess_pieces_pos, self.place_height, *self.recognition_pose[3:]), 1)
+time.sleep(1)
+self.end_effector_close_proxy()
+time.sleep(1)
+self.move_cartesian_poses((
+*chess_pieces_pos,
+self.place_height+0.05,
+*self.recognition_pose[3:]), 1)
+time.sleep(1)
+self.move_visual_recognition_pose()
+# self.calibration_visual_recognition_pose()
+time.sleep(1)
+关键概念：
+真空夹⽖吸附原理（PWM控制，CAN ID: 0x21）
+运动安全⾼度
+棋盒位置坐标
+第四阶段：视觉识别基础（6课时）
+第8课：摄像头驱动与图像获取
+课时：2课时
+教学内容：
+USB摄像头配置
+ROS图像话题（/usb_cam/image_raw）
+cv_bridge图像格式转换
+OpenCV基础图像处理
+实践任务：
+# 订阅摄像头图像
+from cv_bridge import CvBridge
+from sensor_msgs.msg import Image
+bridge = CvBridge()
+def image_callback(msg):
+# ROS Image转OpenCV图像
+cv_image = bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
+# OpenCV处理
+gray = cv2.cvtColor(cv_image, cv2.COLOR_BGR2GRAY)
+# 显⽰图像
+cv2.imshow("Camera", cv_image)
+cv2.waitKey(1)
+rospy.Subscriber("/usb_cam/image_raw", Image, image_callback)
+关键概念：
+sensor_msgs/Image消息格式
+图像编码（bgr8/rgb8/mono8）
+摄像头标定参数（内参矩阵K、畸变系数D）
+第9课：ArUco标记检测
+课时：2课时
+教学内容：
+ArUco标记原理
+ar_track_alvar包使⽤
+标定板制作与检测
+位姿估计基础
+实践任务：
+# 启动ArUco检测
+roslaunch hd_cam_driver hd_cam_aruco_detection.launch
+# 查看检测结果话题
+rostopic echo /left_down_aruco_single/pose
+关键概念：
+ArUco字典（4×4_50 / 5×5_100等）
+Marker ID与尺⼨
+相机坐标系下的位姿
+第10课：⼿眼标定
+课时：2课时
+教学内容：
+Eye-in-Hand vs Eye-on-Base
+⼿眼标定原理（Tsai-Lenz算法）
+数据采集与拟合
+标定结果验证
+实践任务：
+def pixel_to_pos(self, pixel_x, pixel_y):
+right_down_pose = rospy.wait_for_message(
+"/left_down_aruco_single/pose", PoseStamped)
+(cam_trans, cam_rot) = self.tf_listener.lookupTransform(
+'arm_base_link',
+'hd_usb_cam',
+rospy.Time(0))
+(aruco_trans, _) = self.tf_listener.lookupTransform(
+'hd_usb_cam',
+'left_down_aruco_frame',
+rospy.Time(0))
+pts_cam = self.covert([pixel_x, pixel_y], aruco_trans[2])
+pos_base = tf2_geometry_msgs.do_transform_point(
+PointStamped(point=Point(*pts_cam, 1.0)),
+TransformStamped(transform=Transform(
+translation=Vector3(
+x=cam_trans[0], y=cam_trans[1], z=cam_trans[2]),
+rotation=Quaternion(
+x=cam_rot[0], y=cam_rot[1], z=cam_rot[2], w=cam_rot[3])))
+).point
+pos_y = 0.9647*pos_base.y + 0.0091 -0.001
+rospy.loginfo(f"pos:{(pos_base.x, pos_y)}")
+(row, col) = self.to_arm_rowcol(pos_base.x, pos_y)
+return (row, col)
+关键概念：
+相机到机械臂基座的变换矩阵（Transform）
+TF树与坐标变换⼴播
+第五阶段：YOLO⽬标检测（4课时）
+第11课：YOLOv5⽬标检测原理
+课时：2课时
+教学内容：
+YOLO⽬标检测算法原理
+YOLOv5模型结构
+PyTorch模型加载与推理
+模型推理结果解析
+实践任务：
+# YOLOv5模型加载与推理
+from yolov5 import YOLOv5
+model = YOLOv5("yolo_detector/model/gomoku.pt", device="cpu")
+results = model.predict(cv_image)
+# 解析检测结果
+for _, row in results.pandas().xyxy[0].iterrows():
+class_name = row['name']
+confidence = row['confidence']
+bbox = [row['xmin'], row['ymin'], row['xmax'], row['ymax']]
+center = [(row['xmin']+row['xmax'])/2, (row['ymin']+row['ymax'])/2]
+关键概念：
+边界框（Bounding Box）
+置信度阈值（conf_threshold）
+类别名称（heizi/baizi）
+第12课：YOLO检测节点ROS集成
+课时：2课时
+教学内容：
+yolo_detector包结构
+ROS话题订阅与发布
+⾃定义消息类型（YoloObject2DPose）
+检测结果滤波
+实践任务：
+# 启动YOLO检测
+roslaunch yolo_detector yolo_detect.launch
+# 查看检测结果
+rostopic echo /yolo_detector/detect_results
+关键概念：
+YoloObject2DPoseArray消息格式
+检测频率（20Hz）
+置信度滤波（≥0.8）
+第六阶段：五⼦棋AI算法（4课时）
+第13课：五⼦棋规则与评估
+课时：2课时
+教学内容：
+五⼦棋规则与获胜判断
+棋盘状态表⽰（9×9数组）
+棋⼦类型编码（0=空，1=⿊，2=⽩）
+棋型评估（活四、冲四、活三等）
+实践任务：
+# 棋盘状态表⽰
+board = np.zeros((9, 9), dtype=int)
+# board[row][col] = 0 (空) / 1 (⿊) / 2 (⽩)
+# 检查获胜
+def check_win(board, row, col, player):
+directions = [(1,0), (0,1), (1,1), (1,-1)]
+for dr, dc in directions:
+count = 1
+# 正向检查
+for i in range(1, 5):
+r, c = row + dr*i, col + dc*i
+if 0 <= r < 9 and 0 <= c < 9 and board[r][c] == player:
+count += 1
+else:
+break
+# 反向检查
+for i in range(1, 5):
+r, c = row - dr*i, col - dc*i
+if 0 <= r < 9 and 0 <= c < 9 and board[r][c] == player:
+count += 1
+else:
+break
+if count >= 5:
+return True
+return False
+关键概念：
+棋盘坐标系（row, col）
+⽅向向量（四⽅向）
+连⼦数统计
+第14课：AI算法实现
+课时：2课时
+教学内容：
+简单AI：随机落⼦（basics_gobang_ai.py）
+⼀般AI：剪枝搜索（pruning_search_gobang_ai.py）
+困难AI：Negamax算法（negamax_gobang_ai.py）
+评估函数设计
+实践任务：
+# Negamax算法核⼼
+def negamax(board, depth, player):
+if depth == 0 or is_game_over(board):
+return evaluate(board, player)
+best_score = -float('inf')
+for move in get_valid_moves(board):
+board[move] = player
+score = -negamax(board, depth-1, 3-player)
+board[move] = 0
+best_score = max(best_score, score)
+return best_score
+ROS服务调⽤：
+# 调⽤AI服务
+rospy.wait_for_service('/robot_gobang_ai/get_ai_move')
+get_ai_move = rospy.ServiceProxy('/robot_gobang_ai/get_ai_move', GetAIMove)
+request = GetAIMoveRequest()
+request.board_state = board.flatten().tolist()
+request.player = 2 # AI执⽩棋
+response = get_ai_move(request)
+row, col = response.row, response.col
+关键概念：
+Minimax算法
+Alpha-Beta剪枝
+评估函数权重
+第七阶段：系统集成与调试（4课时）
+第15课：坐标变换与位置映射
+课时：2课时
+教学内容：
+像素坐标到物理坐标转换
+棋盘格⼦坐标计算
+ArUco标记定位
+视觉定位精度优化
+实践任务：
+# 像素坐标到棋盘坐标转换
+def pixel_to_chessboard(norm_x, norm_y):
+# 获取ArUco标记位姿
+(aruco_trans, _) = tf_listener.lookupTransform(
+'hd_usb_cam', 'left_down_aruco_frame', rospy.Time(0))
+# 去畸变
+pts_cam = cv2.undistortPoints([[norm_x, norm_y]], MK, MD) * aruco_trans[2]
+# 坐标变换到机械臂基座
+pos_base = tf2_geometry_msgs.do_transform_point(
+PointStamped(point=Point(pts_cam[0][0], pts_cam[0][1], 1.0)),
+transform)
+# 计算棋盘⾏列
+row = int((pos_base.x - chessboard_origin_x) / row_distance)
+col = int((pos_base.y - chessboard_origin_y) / col_distance)
+return row, col
+关键概念：
+内参矩阵与畸变校正
+TF2坐标变换
+标定精度要求
+第16课：完整系统调试
+课时：2课时
+教学内容：
+系统启动流程
+常⻅问题诊断
+性能优化
+完整对弈测试
+实践任务：
+# 1. 启动硬件驱动
+roslaunch robot_gobang_motion robot_bringup.launch
+# 2. 启动游戏系统
+roslaunch robot_gobang_motion gobang_motion.launch
+# 3. 启动GUI（可选）
+rosrun gobang_window_tool gobang_window_tool.py
+调试命令：
+# 检查节点状态
+rosnode list
+rostopic list
+# 查看图像话题
+rviz
+# 测试夹⽖
+rosservice call /vacuum_gripper/open "{}"
+rosservice call /vacuum_gripper/close "{}"
+# 测试机械臂
+rosservice call /six_dof_arm/enable "{}"
+关键概念：
+系统⽇志分析（rospy.loginfo）
+话题带宽监控
+延迟优化
+附录
+A. 课程硬件清单
+设备 数量 说明
+⼯控机（x86_64 Ubuntu） 1台 主控计算机
+六⾃由度机械臂 1台 CAN总线控制
+真空夹⽖ 1个 CAN总线控制
+⾼清摄像头 1个 USB 3.0
+棋盘 1个 9×9，22mm格间距
+⿊⽩棋⼦ 各若⼲ 17mm直径
+B. 软件环境清单
+软件 版本 说明
+Ubuntu 20.04 操作系统
+ROS Noetic 机器⼈操作系统
+Python 3.8+ 编程语⾔
+PyTorch 2.3.1 深度学习框架
+yolov5 7.0.13 ⽬标检测
+robodyno 最新版 机械臂控制库
+OpenCV 4.x 图像处理
+C. ROS话题与服务汇总
+话题（Topic）：
+话题 类型 说明
+/usb_cam/image_raw sensor_msgs/Image 原始图像
+/yolo_detector/detect_results YoloObject2DPoseArray YOLO检测结果
+/yolo_detector/image_raw sensor_msgs/Image 标注图像
+/six_dof_arm/joint_states sensor_msgs/JointState 关节状态
+服务（Service）：
+服务 类型 说明
+/six_dof_arm/enable std_srvs/Trigger 使能机械臂
+/vacuum_gripper/open std_srvs/Trigger 打开夹⽖
+/vacuum_gripper/close std_srvs/Trigger 关闭夹⽖
+/robot_gobang_ai/get_ai_move GetAIMove 获取AI落⼦
+动作（Action）：
+动作 类型 说明
+/six_dof_arm/joint_space_motion JointSpaceMotion 关节空间运动
+/six_dof_arm/cartesian_space_motion CartesianSpaceMotion 笛卡尔空间运动
+D. 关键配置⽂件
+⽂件 路径 作⽤
+gobang_motion.yaml robot_gobang_motion/config/ 运动控制参数
+gobang_algorithm_config.yaml robot_gobang_algorithm/config/ AI算法参数
+six_dof_arm_param.yaml six_dof_arm_driver/config/ 机械臂DH参数
+yolo_detector.yaml yolo_detector/config/ YOLO模型配置
+E. 学习进度检查表
+第⼀阶段完成标准：
+能够创建ROS包并编译
+理解节点、话题、服务通信机制
+第⼆阶段完成标准：
+能够使⽤can-utils测试CAN总线
+能够控制单个电机运动
+第三阶段完成标准：
+能够控制机械臂到达指定位置
+能够协调夹⽖和机械臂动作
+第四阶段完成标准：
+能够获取摄像头图像
+能够检测ArUco标记
+第五阶段完成标准：
+能够使⽤YOLO检测棋⼦
+能够理解检测结果格式
+第六阶段完成标准：
+理解五⼦棋AI算法原理
+能够调⽤AI服务获取落⼦
+第七阶段完成标准：
+能够完成完整的下棋流程
+能够调试常⻅问题

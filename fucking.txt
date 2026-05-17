@@ -1,0 +1,21 @@
+#开机加载CAN接口
+
+sudo ip link set can0 type can bitrate 1000000
+sudo ip link set up can0
+
+#启动相机
+#将相机插在USB3.0 接口
+#进入工程文件夹
+cd ~/gobang_ws 
+#进入launch文件夹（需已安装 ros_astra_camera 到该路径）
+cd ~/gobang_ws/src/ros_astra_camera/launch
+#执行启动相机
+roslaunch astra_pro.launch
+
+# 或者：使用本仓库内副本（同样依赖 astra_camera 功能包）
+# cd ~/gobang_ws && source devel/setup.bash
+# roslaunch robot_camera_bringup astra_pro.launch
+
+#新开一个终端，打开相机软件
+rqt_image_view
+

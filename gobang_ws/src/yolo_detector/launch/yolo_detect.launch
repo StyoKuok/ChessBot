@@ -1,0 +1,9 @@
+<launch>
+  <arg name="ultralytics_src" default="$(find yolo_detector)/../../../ultralytics"/>
+  <arg name="model_path" default="$(find yolo_detector)/model/gomoku.pt"/>
+  <node pkg="yolo_detector" type="yolo_detect_node.py" name="yolo_detector" output="screen">
+    <param name="ultralytics_src" value="$(arg ultralytics_src)"/>
+    <param name="model_path" value="$(arg model_path)"/>
+    <rosparam file="$(find yolo_detector)/config/yolo_detector.yaml" command="load"/>
+  </node>
+</launch>

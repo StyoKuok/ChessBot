@@ -1,0 +1,25 @@
+<launch>
+  <!-- 教学大纲：roslaunch robot_gobang_motion gobang_motion.launch -->
+  <arg name="start_bringup" default="false"/>
+  <arg name="start_camera" default="false"/>
+  <arg name="start_aruco" default="false"/>
+  <arg name="start_yolo" default="false"/>
+
+  <group if="$(arg start_bringup)">
+    <include file="$(find robot_gobang_motion)/launch/robot_bringup.launch"/>
+  </group>
+  <group if="$(arg start_camera)">
+    <include file="$(find robot_camera_bringup)/launch/astra_pro.launch"/>
+  </group>
+  <group if="$(arg start_aruco)">
+    <include file="$(find hd_cam_driver)/launch/hd_cam_aruco_detection.launch"/>
+  </group>
+  <group if="$(arg start_yolo)">
+    <include file="$(find yolo_detector)/launch/yolo_detect.launch"/>
+  </group>
+
+  <include file="$(find robot_gobang_algorithm)/launch/gobang_ai.launch"/>
+  <node pkg="robot_gobang_motion" type="gobang_motion_controller.py" name="gobang_motion_controller" output="screen">
+    <rosparam file="$(find robot_gobang_motion)/config/gobang_motion.yaml" command="load"/>
+  </node>
+</launch>

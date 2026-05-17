@@ -1,0 +1,7 @@
+<launch>
+  <arg name="image_topic" default="/camera/color/image_raw"/>
+  <node pkg="hd_cam_driver" type="aruco_left_down_node.py" name="hd_cam_aruco" output="screen">
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <rosparam file="$(find hd_cam_driver)/config/aruco_cam.yaml" command="load"/>
+  </node>
+</launch>

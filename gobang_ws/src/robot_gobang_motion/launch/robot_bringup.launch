@@ -1,0 +1,11 @@
+<launch>
+  <!-- 教学大纲：roslaunch robot_gobang_motion robot_bringup.launch -->
+  <arg name="robodyno_src" default="$(find six_dof_arm_driver)/../../../robodyno/src"/>
+  <include file="$(find six_dof_arm_driver)/launch/six_dof_arm_driver.launch">
+    <arg name="robodyno_src" value="$(arg robodyno_src)"/>
+  </include>
+  <include file="$(find vacuum_gripper_driver)/launch/vacuum_gripper_driver.launch">
+    <arg name="robodyno_src" value="$(arg robodyno_src)"/>
+  </include>
+  <include file="$(find robot_gobang_calibration)/launch/handeye_static.launch"/>
+</launch>

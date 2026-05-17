@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>robot_gobang_calibration</name>
+  <version>0.1.0</version>
+  <description>相机内参/手眼标定辅助；可调用 RoboARM/calibration 仓库脚本</description>
+  <maintainer email="user@local">RoboARM</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <export/>
+</package>
