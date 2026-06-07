@@ -1,0 +1,22 @@
+{
+  "camera_index": 1,
+  "board_size_mode": "auto",
+  "board_points_override": 10,
+  "board_square_cols": 10,
+  "board_square_rows": 10,
+  "calibration_pattern_cols": 10,
+  "calibration_pattern_rows": 14,
+  "calibration_square_px": 100,
+  "min_board_area_ratio": 0.08,
+  "polygon_epsilon_ratio": 0.02,
+  "threshold_block_size": 51,
+  "threshold_c": 9,
+  "grid_switch_confirm_frames": 4,
+  "grid_hold_bad_frames": 6,
+  "grid_smoothing_alpha": 0.78,
+  "piece_min_area": 100.0,
+  "piece_max_area": 15000.0,
+  "piece_circularity_min": 0.55,
+  "snap_distance_ratio": 0.5,
+  "show_debug_overlay": true
+}
